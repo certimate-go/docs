@@ -53,7 +53,7 @@ v0.4.0 是一个不向后兼容的大版本。本文档将帮助你将已有的 
 
 ## 准备升级 {#ready-to-upgrade}
 
-阅读[升级](/docs/getting-started/upgrade)指南以了解更多细节。
+阅读[升级](../getting-started/upgrade.md)指南以了解更多细节。
 
 升级并重启 Certimate 后，Certimate 会自动运行一个迁移程序。
 

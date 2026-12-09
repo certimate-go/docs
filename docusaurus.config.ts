@@ -1,6 +1,7 @@
 import { themes as prismThemes } from "prism-react-renderer";
 import { type Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
+import type { Configuration as DevServerConfiguration } from "webpack-dev-server";
 
 import {
   localeConfigs,
@@ -61,6 +62,40 @@ const config: Config = {
     },
   },
 
+  plugins: [
+    (context) => ({
+      name: "certimate-local-language-switching",
+      configureWebpack(_config, isServer): { devServer: DevServerConfiguration } | void {
+        const englishPort = process.env.CERTIMATE_DOCS_EN_PORT;
+        if (isServer || !englishPort) return;
+
+        const englishBaseUrl = context.i18n.localeConfigs.en.baseUrl;
+        if (context.i18n.currentLocale === "en") {
+          const socketPath = `${englishBaseUrl}ws`;
+          return {
+            devServer: {
+              client: { webSocketURL: { pathname: socketPath } },
+              webSocketServer: { options: { path: socketPath } },
+            },
+          };
+        }
+
+        return {
+          devServer: {
+            open: process.env.CERTIMATE_DOCS_OPEN_ROOT === "1" ? "/" : false,
+            proxy: [
+              {
+                context: [englishBaseUrl.replace(/\/$/, "")],
+                target: `http://127.0.0.1:${englishPort}`,
+                ws: true,
+              },
+            ],
+          },
+        };
+      },
+    }),
+  ],
+
   markdown: {
     mermaid: true,
     hooks: {
@@ -116,6 +151,10 @@ const config: Config = {
           to: "/blog",
           label: "${BLOG}",
           position: "left",
+        },
+        {
+          type: "docsVersionDropdown",
+          position: "right",
         },
         {
           type: "localeDropdown",
@@ -205,6 +244,11 @@ const config: Config = {
       {
         docs: {
           sidebarPath: "./docusaurus.sidebars.ts",
+          lastVersion: "0.4",
+          versions: {
+            "0.4": { label: "v0.4", badge: false },
+            current: { label: "v0.5", path: "0.5", badge: false },
+          },
         },
         blog: {
           showReadingTime: true,

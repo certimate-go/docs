@@ -1,33 +1,26 @@
-﻿# 工作流
+# 工作流
 
-工作流是自动化流程的节点集合。当满足触发条件时，工作流开始顺序运行各节点以完成复杂的任务。
+工作流由一组自动执行证书任务的节点组成。每次运行都从「开始」节点出发，按编排依次申请证书、部署证书或发送通知。分支条件和节点执行结果决定接下来进入哪些分支。
 
-在工作流页面，你可以创建或编辑工作流。
+## 创建和发布工作流 {#create-and-publish}
+
+1. 在「工作流」中点击「新建工作流」。你可以创建空白工作流、[使用内置模板](./workflow-templates.md)，或[导入编排](#export-and-import)。
+2. 在「流程编排」中点击「添加节点」，插入操作或分支。打开每个节点，填写表单后点击「保存更改」。对于依赖提供商的节点，选择提供商，按需选择匹配的[授权凭据](./credentials.md)，并填写提供商要求的字段。若提供商由插件提供，请先安装相应的[插件](./plugins.md)。
+3. 点击「发布更改」，发布草稿后即可运行。若提示有节点配置未完成，请打开相应节点并补全。如果要放弃草稿并恢复到上一次发布的版本，请在流程编排菜单中选择「回退更改」。
 
 ---
 
 ## 节点 {#nodes}
 
-节点是工作流的关键结构。Certimate 提供了一系列内置节点，可以执行许多操作，包括：
+以下名称与工作流编辑器中的节点选项对应。
 
-### 开始节点 {#start-node}
+### 开始 {#start-node}
 
-定义工作流启动的触发条件。一个工作流有且只能有一个开始节点。
+每个工作流都从唯一的「开始」节点出发。将「触发方式」设为「手动触发」可按需运行，设为「定时触发」可配置自动运行。
 
-有两种触发方式：
+定时触发时，可在「执行计划」中设置间隔天数和执行时间，也可点击「切换到 CRON 表达式」填写五段式表达式。执行计划中的间隔从每月 1 号开始计算。实际运行以服务器时区为准，工作流需要先发布并启用。
 
-- **手动**：手动运行工作流。
-- **定时**：自动运行工作流。启用此模式同时需将工作流状态设为“启用”。
-
-手动触发适用于在启用定时触发前测试工作流，或者其他不希望工作流自动运行的场景。
-
-定时触发的工作机制类似于类 Unix 系统中的 CRON 程序。实际运行时区取决于服务器。
-
-:::note
-如需生成 CRON 表达式，可使用 [crontab guru](https://crontab.guru/)。
-:::
-
-一个开始节点结构形如：
+以下示例设置为每天 01:10 运行。
 
 ```yaml
 id: "uniqueid"
@@ -38,13 +31,9 @@ config:
   triggerCron: "10 1 * * *"
 ```
 
-### 结束节点 {#end-node}
+### 结束 {#end-node}
 
-中止工作流运行并退出。通常是一个工作流的最后一个节点。
-
-如果在分支中添加了结束节点，工作流的剩余部分将不会被执行。
-
-一个结束节点结构形如：
+「结束」节点会终止本次工作流运行。工作流最外层以此节点结尾。在分支内到达「结束」节点时，也会终止整个工作流。
 
 ```yaml
 id: "uniqueid"
@@ -52,13 +41,11 @@ type: "end"
 name: "结束"
 ```
 
-### 申请证书节点 {#applying-certificate-node}
+### 申请签发证书 {#applying-certificate-node}
 
-向证书颁发机构申请签发 SSL 证书。
+向证书颁发机构（CA）申请证书。选择标识符类型后填写域名或 IP 地址，并设置验证方式、CA 和续期策略。表单会根据所选验证方式和提供商展示对应字段。如果 DNS-01 提供商由插件提供，请先安装相应的[提供商插件](./plugins.md)。
 
-在此节点中，你可以配置向证书颁发机构申请 SSL 证书时所需要的一切参数。
-
-一个申请证书节点结构形如：
+以下示例使用 DNS-01 验证申请域名证书。
 
 ```yaml
 id: "uniqueid"
@@ -70,19 +57,19 @@ config:
   domains: "*.certimate.me;certimate.me"
   identifier: "domain"
   keyAlgorithm: "EC256"
+  keySource: "auto"
+  caProvider: "letsencrypt"
   nameservers: "1.1.1.1;8.8.8.8"
   provider: "cloudflare"
   providerAccessId: "accessid"
   skipBeforeExpiryDays: 30
 ```
 
-### 上传证书节点 {#uploading-certificate-node}
+### 上传自有证书 {#uploading-certificate-node}
 
-上传用户已有的本地 SSL 证书。
+载入已有的证书和私钥，供部署节点使用。在「上传来源」中，可以选择「表单」填写内容、「本地路径」读取 Certimate 服务器可访问的文件，或「URL 路径」从服务器可访问的 URL 获取文件。
 
-在此节点中，你可以配置加载证书文件的位置。
-
-一个上传证书节点结构形如：
+以下示例使用本地路径。
 
 ```yaml
 id: "uniqueid"
@@ -94,13 +81,9 @@ config:
   privateKey: "/path/to/your-key.pem"
 ```
 
-### 监控证书节点 {#monitoring-certificate-node}
+### 监控网站证书 {#monitoring-certificate-node}
 
-通过 HTTPS 协议获取指定网站的 SSL 证书。
-
-在此节点中，你可以配置要监控的实际站点域名。
-
-一个监控证书节点结构形如：
+通过 HTTPS 检查网站实际提供的证书。配置主机地址和端口，按需填写 TLS 连接使用的域名或请求路径。后续条件分支可利用证书到期信息发送告警。
 
 ```yaml
 id: "uniqueid"
@@ -111,13 +94,9 @@ config:
   port: 443
 ```
 
-### 部署证书节点 {#deploying-certificate-node}
+### 部署证书到 ... {#deploying-certificate-node}
 
-调用服务提供商相关 API，将 SSL 证书部署到指定的目标。
-
-在此节点中，你可以配置部署 SSL 证书时所需要的提供商参数。
-
-一个部署证书节点结构形如：
+将证书部署到托管服务。在「待部署证书」中选择前面的「申请签发证书」或「上传自有证书」节点。选择主机提供商和所需的授权凭据，再填写部署目标的设置。部分部署提供商需要安装相应的[插件](./plugins.md)。
 
 ```yaml
 id: "uniqueid"
@@ -133,13 +112,13 @@ config:
   skipOnLastSucceeded: true
 ```
 
-### 推送通知节点 {#notifying-node}
+### 清除过期证书 {#purging-certificate-node}
 
-调用服务提供商相关 API，将消息通知推送到指定的目标。
+使用清除插件删除托管服务中的过期证书条目。选择目标范围和授权凭据，并设置证书过期后至少保留几天。参见[清除过期证书](./certificate-cleanup.md)。
 
-在此节点中，你可以配置推送通知所需要的提供商参数。
+### 推送通知 {#notifying-node}
 
-一个部署证书节点结构形如：
+通过指定通知渠道发送消息。选择通知渠道和所需的授权凭据后，填写收件人或推送目标、主题和内容。
 
 ```yaml
 id: "uniqueid"
@@ -155,11 +134,9 @@ config:
   skipOnAllPrevSkipped: true
 ```
 
-### 延迟等待节点 {#delay-node}
+### 延迟等待 {#delay-node}
 
-暂停执行工作流并等待一段时间。这在某些需要降低调用执行频率的场景很有用。
-
-一个延迟等待节点结构形如：
+将流程暂停指定的「等待时间」，单位为秒。
 
 ```yaml
 id: "uniqueid"
@@ -169,17 +146,13 @@ config:
   wait: 60
 ```
 
-### 并行条件分支节点 {#parallel-conditional-branch-node}
+### 并行/条件分支 {#parallel-conditional-branch-node}
 
-当满足指定的条件时，进入相应分支。某一分支中的节点执行失败不影响平行分支继续执行。
+每个分支可单独设置「分支进入条件」。Certimate 按顺序检查各个分支，并执行所有满足条件的分支。某个分支失败时，Certimate 会继续检查其余分支，再报告错误。
 
-你可以设置进入分支的组合条件：
-
-- 无：无条件进入。
-- 当满足任一条件时：创建一个或更多条件，并在它们之间的下拉菜单中选择 **​​ 或（OR）**。
-- 当满足所有条件时：创建两个或更多条件，并在它们之间的下拉菜单中选择 **​ 与（AND）**。
-
-一个并行条件分支节点结构形如：
+- 留空则无条件进入分支。
+- 选中「满足以下所有条件 (AND)」时，每个条件都成立才进入分支。
+- 选中「满足以下任一条件 (OR)」时，至少一个条件成立即可进入分支。
 
 ```yaml
 id: "uniqueid"
@@ -189,25 +162,20 @@ blocks:
   - id: "subuniqueid1"
     type: "branchBlock"
     name: "分支 1"
-    blocks:
-      #...
+    blocks: []
   - id: "subuniqueid2"
     type: "branchBlock"
     name: "分支 2"
-    blocks:
-      #...
+    blocks: []
   - id: "subuniqueid3"
     type: "branchBlock"
     name: "分支 3"
-    blocks:
-      #...
+    blocks: []
 ```
 
-### 执行结果分支节点 {#execution-result-branch-node}
+### 执行结果分支 {#execution-result-branch-node}
 
-尝试执行后续节点，当任一节点执行失败后，中断并进入执行失败分支。
-
-一个执行结果分支节点结构形如：
+Certimate 先运行 **Try** 分支。若其中一个节点失败，则停止该分支并进入「执行失败分支」。例如，可以在失败分支中添加「推送通知」，报告证书申请或部署错误。**Try** 分支成功时，流程继续执行分支之后的节点。
 
 ```yaml
 id: "uniqueid"
@@ -217,13 +185,11 @@ blocks:
   - id: "subuniqueid1"
     type: "tryBlock"
     name: ""
-    blocks:
-      #...
+    blocks: []
   - id: "subuniqueid2"
     type: "catchBlock"
     name: "若执行失败…"
-    blocks:
-      #...
+    blocks: []
 ```
 
 ---
@@ -232,29 +198,29 @@ blocks:
 
 ### 手动运行 {#execute-workflows-manually}
 
-在编排和测试工作流时，或当工作流未设置定时触发时，你可能需要手动执行工作流。
-
-如需手动执行，请点击界面上的「运行」按钮。
+打开已发布的工作流，点击「运行」。如果有尚未发布的更改，确认窗口会询问是否按最近一次发布的版本运行。要测试草稿，请先点击「发布更改」。
 
 ### 自动运行 {#execute-workflows-automatically}
 
-所有新创建的工作流默认处于“未启用”状态。
+新工作流默认未启用。将「开始」节点设为「定时触发」，设置执行计划并发布，再点击「启用」即可定时运行。点击「停用」可停止后续定时运行。
 
-你需要先启用工作流，才能使其自动运行。若工作流未启用，则只能手动运行。
+### 查看运行结果和日志 {#view-run-results-and-logs}
 
-要启用或停用工作流，请打开相应的工作流并点击「启用」、「停用」切换。
+打开工作流的「运行历史」，在相应记录中选择「查看详情」。先查看运行状态和触发方式，再在「日志」区域查看按节点分组的消息。日志菜单提供「下载日志」和「显示日期时间」选项。运行产出的证书可在「输出产物」中查看。
 
-工作流一旦启用，将在满足触发条件时自动运行。
+Certimate 可能会根据运行历史中的节点结果决定是否跳过申请或部署步骤。删除运行记录可能导致后续运行重复这些步骤。
 
 ---
 
 ## 导入与导出 {#export-and-import}
 
-Certimate 以文本格式保存工作流编排内容。您可以将工作流导出为 YAML/JSON 文件，或导入 YAML/JSON 文件。
+在「流程编排」中，打开「发布更改」旁的菜单并选择「导出」。选择 YAML 或 JSON 格式后复制编排内容。要用它创建新工作流，请点击「新建工作流」>「从文件导入……」，选择格式并粘贴内容。要替换已有工作流的草稿，请在其流程编排菜单中选择「导入」。
+
+导入后先在草稿中检查节点设置，选择当前实例可用的授权凭据，确认后发布。分享导出内容前，请检查其中是否含有敏感信息。
 
 ### 示例 {#export-and-import-example}
 
-以下是一个示例：
+此示例申请并部署证书，并在发生错误时发送通知。发布前，请打开依赖提供商的节点，选择当前实例的授权凭据并填写目标。
 
 ```yaml
 nodes:
@@ -282,6 +248,8 @@ nodes:
               domains: "*.certimate.me;certimate.me"
               identifier: "domain"
               keyAlgorithm: "EC256"
+              keySource: "auto"
+              caProvider: "letsencrypt"
               nameservers: "1.1.1.1;8.8.8.8"
               provider: "cloudflare"
               providerAccessId: "accessid"
@@ -290,7 +258,7 @@ nodes:
             type: "bizDeploy"
             name: "部署"
             config:
-              certificateOutputNodeId: "applynodeid"
+              certificateOutputNodeId: "id-2-1-1"
               provider: "aliyun-cdn"
               providerAccessId: "<aliyun-access-id>"
               providerConfig:
@@ -333,10 +301,10 @@ nodes:
 
 除此之外，还有一些额外的约束条件：
 
-1. 第一个节点必须是 “`start`” 类型。
-2. 最后一个节点必须是 “`end`” 类型。
-3. “`tryCatch`” 节点必须包含两个子节点。且第一个子节点必须是 “`tryBlock`” 类型，表示尝试分支（类似于 `try-catch-finally` 语法中的 `try`）；第二个子节点必须是 “`catchBlock`” 类型，表示失败分支（类似于 `try-catch-finally` 语法中的 `catch`）。
-4. “`condition`” 节点必须至少包含一个子节点。且子节点必须是 “`branchBlock`” 类型。
+1. 第一个节点必须是 `start` 类型，且整个编排只能有一个 `start` 节点。
+2. 最后一个节点必须是 `end` 类型。
+3. `tryCatch` 节点先包含一个 `tryBlock` 尝试分支，再包含一个 `catchBlock` 失败分支。
+4. `condition` 节点至少包含一个子节点，子节点都必须是 `branchBlock` 类型。
 
 ---
 
@@ -407,6 +375,6 @@ nodes:
 
 ## 故障排除 {#troubleshooting}
 
-在 WebUI 中，你可以看到工作流的运行日志，你可以根据日志中的错误信息排查问题。
+打开[运行日志](#view-run-results-and-logs)，查看失败节点的详细信息。如果提供商不可用，请检查相应的[插件](./plugins.md)是否已安装并加载。
 
-阅读[常见问题](/docs/reference/faq)指南以了解更多细节。
+常见错误的处理方式参见[常见问题](../reference/faq.md)。

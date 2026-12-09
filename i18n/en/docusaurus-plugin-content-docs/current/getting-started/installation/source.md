@@ -19,15 +19,17 @@ Supported system architectures:
 
 Required runtimes:
 
-- Go 1.24+
-- Node.js 20.0+
+- Go 1.27.4+
+- Node.js 24+
+- npm 11.10.0+
 
 ---
 
 ## Clone {#clone}
 
 ```bash
-git clone https://github.com/certimate-go/certimate.git
+git clone --branch next https://github.com/certimate-go/certimate.git
+cd certimate
 ```
 
 ---
@@ -42,4 +44,4 @@ make local.run
 
 ## Run {#run}
 
-Please refer to _[Getting Started / Installation / Binary Installation / Run](/docs/getting-started/installation/binary#run)_ section.
+Please refer to _[Getting Started / Installation / Binary Installation / Run](./binary.md#run)_ section.

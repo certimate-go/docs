@@ -1,10 +1,19 @@
-﻿# Credentials
+# Credentials
 
-Credentials store authentication information (username and password, API key, tokens, etc.) to connect with specific third-party apps and services.
+Credentials store the authentication details Certimate uses to connect to other services, such as usernames and passwords, API keys, or tokens.
 
-On the access management page, you can centrally manage your credential information required for Certimate to access other services.
+Open **Credentials**, choose the tab for how you'll use the credential, and select **Create credential**. Choose a provider, fill in its fields, and select **Submit**. If you can't find the provider, use **Browse marketplace** and [install the corresponding plugin](./plugins.md). See the [provider reference](../reference/providers.md) for built-in options and examples of plugins.
 
-Read the _[Providers](/docs/reference/providers)_ guide to learn more details.
+## Test a connection {#test-connection}
+
+When the provider supports connection testing, **Test connection** appears in the credential form. You can test a new credential before saving it. For a saved credential, open **Edit** and select **Test connection** to check its saved configuration. After changing the connection settings, select **Test connection** again to check the values currently in the form. Testing leaves the saved credential untouched. Use **Submit** or **Save changes** to keep the values.
+
+- **Connection test passed** means that the service accepted the credential during the check. Verify permissions for the actual DNS zone or deployment target by running the workflow that uses it.
+- **Connection test failed** means a check found a problem, such as rejected authentication, a service Certimate couldn't reach, or a TLS verification error. Use the **Connectivity**, **Authentication**, and **Diagnostics** details to identify what to fix.
+- **Connection test inconclusive** means Certimate couldn't determine whether the credential was valid. This can happen if the test was denied access to its probe, the service timed out, or the service returned an unexpected error.
+- If **Test connection** is missing, check whether the provider supports the test. For a plugin-based provider, check that its plugin is installed and up to date.
+
+To test a notification channel, save the credential, reopen it for editing, and select **Test notify** before making any edits. This sends a test notification to the configured destination.
 
 ---
 

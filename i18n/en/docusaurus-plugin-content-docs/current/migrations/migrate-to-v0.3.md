@@ -12,7 +12,7 @@ Please read our announcement [_v0.3.0：第二个不向后兼容的大版本_](/
 
 ## Ready to upgrade {#ready-to-upgrade}
 
-Read the _[Upgrade](/docs/getting-started/upgrade)_ guide to learn more details.
+Read the _[Upgrade](../getting-started/upgrade.md)_ guide to learn more details.
 
 After upgrading and restarting Certimate, it will automatically run a migration program.
 

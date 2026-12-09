@@ -7,7 +7,7 @@
   },
   "scripts": {
     "docusaurus": "docusaurus",
-    "start": "docusaurus start",
+    "start": "node scripts/start.mjs",
     "start:en": "docusaurus start --locale en",
     "start:zh": "docusaurus start --locale zh",
     "build": "docusaurus build",

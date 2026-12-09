@@ -19,15 +19,17 @@
 
 需要以下运行环境：
 
-- Go 1.24+
-- Node.js 20.0+
+- Go 1.27.4+
+- Node.js 24+
+- npm 11.10.0+
 
 ---
 
 ## 克隆 {#clone}
 
 ```bash
-git clone https://github.com/certimate-go/certimate.git
+git clone --branch next https://github.com/certimate-go/certimate.git
+cd certimate
 ```
 
 ---
@@ -42,4 +44,4 @@ make local.run
 
 ## 运行 {#run}
 
-请阅读本文档的[《开始 / 安装 / 二进制安装 / 运行》](/docs/getting-started/installation/binary/#run)
+请阅读本文档的[《开始 / 安装 / 二进制安装 / 运行》](./binary.md#run)

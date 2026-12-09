@@ -26,12 +26,10 @@ You can use [Litestream](https://litestream.io/) or other automation tools to pe
 
 ---
 
+Plugin binaries and manifests are stored in the [plugin directory](./configuration.md#plugin-directory). Back it up if you need to preserve installed plugins.
+
 ## Restore data {#restore}
 
 Stop the Certimate service first, then copy all backed up files back to the `pb_data` directory and replace the files with the same name. Restart Certimate.
 
-:::caution
-Please do not directly restore data from lower versions to higher versions for cross version upgrades. As this may result in data confusion, loss, damage, and other issues.
-
-Read the _[Migrations](/docs/migrations/)_ guide to learn more details.
-:::
+For a regular restore, use the Certimate version that created the backup. For upgrades, follow the [migration guides](../migrations/index.md). To roll back from v0.5, restore the v0.4 backup you made before upgrading.

@@ -28,12 +28,10 @@ Certimate 使用 SQLite 来存储全部数据，它位于你的安装路径的 `
 
 ---
 
+插件二进制和清单位于[插件目录](./configuration.md#plugin-directory)。如果需要保留已安装的插件，也备份该目录。
+
 ## 还原数据 {#restore}
 
 先停止 Certimate 服务运行，然后将备份过的全部文件复制回 `pb_data` 目录下并替换同名文件，重启 Certimate 即可。
 
-:::caution
-对于跨版本升级，请勿直接将低版本的数据还原到高版本的程序中，否则可能产生数据错乱、丢失、损坏等问题。
-
-阅读[迁移](/docs/migrations/)指南以了解更多细节。
-:::
+常规还原时，使用与备份相同的 Certimate 版本。跨版本升级按[迁移指南](../migrations/index.md)操作。需要从 v0.5 回退时，恢复升级前的 v0.4 数据备份。

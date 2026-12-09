@@ -1,33 +1,26 @@
-﻿# Workflows
+# Workflows
 
-A Workflow is a collections of nodes that automate a process. Workflows begin execution when a trigger condition occurs and execute sequentially to achieve complex tasks.
+A workflow is a sequence of nodes that automate certificate tasks. Each run starts at the **Start** node and follows the graph through tasks such as requesting a certificate, deploying it, and sending a notification. Conditions and execution results determine which branches run.
 
-On the workflow management page, you can manage your workflows.
+## Create and publish a workflow {#create-and-publish}
+
+1. In **Workflows**, select **Create workflow**. Start from a blank workflow, [use a built-in template](./workflow-templates.md), or [import a graph](#export-and-import).
+2. In **Orchestration**, use **Add node** to insert an action or branch. Open each node, complete its form, and select **Save changes**. For provider-backed nodes, choose the provider, select the matching [credential](./credentials.md) when required, and fill in the provider-specific fields. For providers delivered as plugins, install the corresponding [plugin](./plugins.md) first.
+3. Select **Publish** to make the draft available to run. If publication reports an incomplete node, open it and fill in the missing settings. To discard a draft and restore the last published version, choose **Rollback** from the orchestration menu.
 
 ---
 
 ## Nodes {#nodes}
 
-Nodes are the key building blocks of a workflow. Certimate provides a range of built-in nodes, they perform many actions, including:
+The node names below match the choices in the workflow editor.
 
-### Start node {#start-node}
+### Start {#start-node}
 
-Define the trigger for workflow initiation.A workflow always need a start node, and only one start node is allowed in a workflow.
+Every workflow begins with one **Start** node. Set **Trigger** to **Manual** to run on demand, or to **Scheduled** to configure automatic runs.
 
-There are two trigger modes:
+For a scheduled trigger, set the interval and execution times under **Schedule**, or select **Switch to CRON expression** and enter a five-field expression. The interval in the schedule editor starts from the first day of each month. Scheduled runs use the server's time zone and require a published, active workflow.
 
-- **Manual**: execute workflows manually.
-- **Scheduled**: execute workflows automatically at fixed intervals and times. To enable this, set the workflow to "Active".
-
-The manual trigger is suitable for testing a workflow before enabling scheduled trigger, or when you don't want the workflow to execute automatically.
-
-The scheduled trigger works in a similar way to the CRON software utility in Unix-like systems. The actual time zone is based on the server.
-
-:::note
-To generate a CRON expression, you can use [crontab guru](https://crontab.guru/).
-:::
-
-A start node structure is as follows:
+This example schedules a run at 01:10 every day.
 
 ```yaml
 id: "uniqueid"
@@ -38,13 +31,9 @@ config:
   triggerCron: "10 1 * * *"
 ```
 
-### End node {#end-node}
+### End {#end-node}
 
-Suspend the workflow and exit. Usually the last node of a workflow.
-
-If an end node is added to a branch, the rest part of the workflow will not be executed.
-
-An end node structure is as follows:
+The **End** node stops the current workflow run. The top-level graph ends with this node. An **End** node inside a branch stops the whole run when reached.
 
 ```yaml
 id: "uniqueid"
@@ -52,13 +41,11 @@ type: "end"
 name: "End"
 ```
 
-### Applying certificate node {#applying-certificate-node}
+### Request certificate {#applying-certificate-node}
 
-Apply for SSL certificate issuance from the certificate authority.
+Request a certificate from a certificate authority (CA). Select the identifier type, enter the domains or IP addresses, and configure the validation method, CA, and renewal settings. The form shows the fields needed by the selected validation method and providers. A DNS-01 provider delivered as a plugin requires the corresponding [provider plugin](./plugins.md).
 
-In this node, you can configure all the parameters required to apply for an SSL certificate from a certificate authority.
-
-An applying certificate node structure is as follows:
+This example requests a domain certificate using DNS-01 validation.
 
 ```yaml
 id: "uniqueid"
@@ -70,19 +57,19 @@ config:
   domains: "*.certimate.me;certimate.me"
   identifier: "domain"
   keyAlgorithm: "EC256"
+  keySource: "auto"
+  caProvider: "letsencrypt"
   nameservers: "1.1.1.1;8.8.8.8"
   provider: "cloudflare"
   providerAccessId: "accessid"
   skipBeforeExpiryDays: 30
 ```
 
-### Uploading certificate node {#uploading-certificate-node}
+### Upload certificate {#uploading-certificate-node}
 
-Upload the user's existing SSL certificate.
+Load an existing certificate and its private key for use by a deployment node. Under **Upload source**, select **Form** to enter the contents, **Local path** for paths accessible to the Certimate server, or **URL** for files the server can fetch.
 
-In this node, you can configure the location to load the certificate file.
-
-An uploading certificate node structure is as follows:
+This example uses local paths.
 
 ```yaml
 id: "uniqueid"
@@ -94,13 +81,9 @@ config:
   privateKey: "/path/to/your-key.pem"
 ```
 
-### Monitoring certificate node {#monitoring-certificate-node}
+### Monitor certificate {#monitoring-certificate-node}
 
-Obtain the SSL certificate of the website through HTTPS protocol.
-
-In this node, you can configure the actual site domain name to be monitored.
-
-A monitoring certificate node structure is as follows:
+Check the certificate a website serves over HTTPS. Set the host and port and, when needed, the domain for the TLS connection or the request path. You can use the expiry information in a later conditional branch to send alerts.
 
 ```yaml
 id: "uniqueid"
@@ -111,13 +94,9 @@ config:
   port: 443
 ```
 
-### Deploying certificate node {#deploying-certificate-node}
+### Deploy certificate {#deploying-certificate-node}
 
-Invoke the APIs of the service provider to deploy the SSL certificate.
-
-In this node, you can configure the provider parameters required for deploying SSL certificates.
-
-A deploying certificate node structure is as follows:
+Deploy a certificate to a hosting provider. For **Certificate to deploy**, select a preceding **Request certificate** or **Upload certificate** node. Select the hosting provider and any required credential, then fill in the deployment target settings. Some deployment providers require a [plugin](./plugins.md).
 
 ```yaml
 id: "uniqueid"
@@ -133,13 +112,13 @@ config:
   skipOnLastSucceeded: true
 ```
 
-### Notifying node {#notifying-node}
+### Purge certificates {#purging-certificate-node}
 
-Invoke the APIs of the service provider to push message notifications.
+Delete expired certificate entries from a hosting service using its cleanup plugin. Set the hosting scope, credential, and minimum age after expiry. See [Clean up expired certificates](./certificate-cleanup.md).
 
-In this node, you can configure the provider parameters required for sending notifications.
+### Send notification {#notifying-node}
 
-A notifying certificate node structure is as follows:
+Send a message through a notification channel. Select the channel and any required credential, then configure its recipient or destination, subject, and message.
 
 ```yaml
 id: "uniqueid"
@@ -155,31 +134,25 @@ config:
   skipOnAllPrevSkipped: true
 ```
 
-### Delay node {#delay-node}
+### Delay {#delay-node}
 
-Pause the execution, and wait for a certain amount of time.
-
-A delay node structure is as follows:
+Pause the workflow for the configured **Waiting time** in seconds.
 
 ```yaml
 id: "uniqueid"
 type: "delay"
-name: "延迟"
+name: "Delay"
 config:
   wait: 60
 ```
 
-### Parallel/Conditional branch node {#parallel-conditional-branch-node}
+### Parallel/Conditional branch {#parallel-conditional-branch-node}
 
-When the specified conditions are met, enter the corresponding branch. The failure of a node in a certain branch does not affect the continuation of parallel branch execution.
+Each branch has its own **Conditions to enter the branch**. Certimate checks branches in order and enters each eligible branch. If one branch fails, Certimate still checks the remaining branches before reporting the error.
 
-You can split a workflow conditionally based on combining conditions:
-
-- Enter Unconditionally: no conditions.
-- Enter when any condition is met: Create two or more conditions and select **AND** in the dropdown between them.
-- Enter when all conditions are met: Create two or more conditions and select **OR** in the dropdown between them.
-
-A parallel/conditional node structure is as follows:
+- Leave the branch without conditions to enter it unconditionally.
+- Select **Meeting all of the conditions (AND)** to enter when every condition is true.
+- Select **Meeting any of the conditions (OR)** to enter when at least one condition is true.
 
 ```yaml
 id: "uniqueid"
@@ -189,25 +162,20 @@ blocks:
   - id: "subuniqueid1"
     type: "branchBlock"
     name: "Branch 1"
-    blocks:
-      #...
+    blocks: []
   - id: "subuniqueid2"
     type: "branchBlock"
     name: "Branch 2"
-    blocks:
-      #...
+    blocks: []
   - id: "subuniqueid3"
     type: "branchBlock"
     name: "Branch 3"
-    blocks:
-      #...
+    blocks: []
 ```
 
-### Execution result branch node {#execution-result-branch-node}
+### Execution result branch {#execution-result-branch-node}
 
-Attempt to execute subsequent nodes, and when any node fails to execute, interrupt and enter the execution failure branch.
-
-An execution result node structure is as follows:
+Certimate starts with the **Try** branch. If a node fails, Certimate stops that branch and runs the **Execution failure branch**. For example, add **Send notification** there to report an issuance or deployment error. A successful **Try** branch continues to the next step after the branch.
 
 ```yaml
 id: "uniqueid"
@@ -217,13 +185,11 @@ blocks:
   - id: "subuniqueid1"
     type: "tryBlock"
     name: ""
-    blocks:
-      #...
+    blocks: []
   - id: "subuniqueid2"
     type: "catchBlock"
     name: "On failed ..."
-    blocks:
-      #...
+    blocks: []
 ```
 
 ---
@@ -232,29 +198,29 @@ blocks:
 
 ### Execute workflows manually {#execute-workflows-manually}
 
-You may need to execute your workflow manually when erchestration and testing, or if your workflow doesn't have a scheduled trigger.
-
-To execute manually, click "Execute Workflow" button.
+Open a published workflow and select **Execute** to run it on demand. If the workflow has unpublished changes, the confirmation dialog lets you execute the last published version. Select **Publish** first if you want to test the draft.
 
 ### Execute workflows automatically {#execute-workflows-automatically}
 
-All new workflows are inactive by default.
+New workflows start inactive. Set the **Start** node to **Scheduled**, set its schedule, publish, and select **Activate** to turn on scheduled runs. Select **Deactivate** to stop future scheduled runs.
 
-You need to activate workflows first so that they can execute automatically. When a workflow is inactive, you must execute it manually.
+### View run results and logs {#view-run-results-and-logs}
 
-To activate or deactivate your workflow, open your workflow and toggle "Active" / "Inactive" button.
+Open **History runs** in the workflow and choose **View details** for the run. Check the status and trigger, then open the **Logs** section to see messages grouped by node. The logs menu has **Download logs** and **Show timestamps**. Check **Artifacts** for certificates produced by the run.
 
-Once a workflow is active, it executes whenever its trigger conditions are met.
+Run history contains node results that Certimate may use to decide whether to skip a new request or deployment. Deleting a run can cause a later run to repeat those steps.
 
 ---
 
 ## Export and import {#export-and-import}
 
-Certimate saves workflows in text format. You can export your workflows as YAML/JSON files or import YAML/JSON files.
+In **Orchestration**, open the menu next to **Publish** and select **Export**. Choose **YAML** or **JSON**, then copy the graph. To create a new workflow from it, select **Create workflow** > **Import from file**, choose the format, and paste the graph. To replace the draft of an existing workflow, use **Import** in its orchestration menu.
+
+The import opens a draft. Review the node settings, select credentials available on this instance, and publish when ready. Check the export for sensitive values before sharing it.
 
 ### Example {#export-and-import-example}
 
-Here is an example:
+This graph requests a certificate, deploys it, and sends a notification on failure. Before publishing, open the provider-backed nodes and select the credentials and targets for your instance.
 
 ```yaml
 nodes:
@@ -282,6 +248,8 @@ nodes:
               domains: "*.certimate.me;certimate.me"
               identifier: "domain"
               keyAlgorithm: "EC256"
+              keySource: "auto"
+              caProvider: "letsencrypt"
               nameservers: "1.1.1.1;8.8.8.8"
               provider: "cloudflare"
               providerAccessId: "accessid"
@@ -290,7 +258,7 @@ nodes:
             type: "bizDeploy"
             name: "Deployment"
             config:
-              certificateOutputNodeId: "applynodeid"
+              certificateOutputNodeId: "id-2-1-1"
               provider: "aliyun-cdn"
               providerAccessId: "<aliyun-access-id>"
               providerConfig:
@@ -333,10 +301,10 @@ Each node contains the following fields:
 
 In addition, there are several additional constraints:
 
-1. The first node must be of type "`start`".
-2. The last node must be of type "`end`".
-3. A "`tryCatch`" node must contain exactly two child nodes. The first child must be of type "`tryBlock`", representing the try branch (similar to `try` in `try-catch-finally` syntax); the second child must be of type "`catchBlock`", representing the failure branch (similar to `catch` in `try-catch-finally` syntax).
-4. A "`condition`" node must contain at least one child node. All child nodes must be of type "`branchBlock`".
+1. The first node must be of type `start`, and the graph must contain exactly one `start` node.
+2. The last node must be of type `end`.
+3. A `tryCatch` node has a `tryBlock` first, followed by a `catchBlock` for the failure branch.
+4. A `condition` node must contain at least one child node. Each child must be of type `branchBlock`.
 
 ---
 
@@ -407,6 +375,6 @@ To get a professional SSL certificate monitoring, you can use tools like [Uptime
 
 ## Troubleshooting {#troubleshooting}
 
-In the WebUI, you can view the workflow run's logs. You can troubleshoot issues based on the error messages within these logs.
+Open [the run logs](#view-run-results-and-logs) and check the details for the node that failed. If the provider is unavailable, check whether its [plugin](./plugins.md) is installed and loaded.
 
-Read the _[FAQ](/docs/reference/faq)_ guide to learn more details.
+For common errors, see the [FAQ](../reference/faq.md).

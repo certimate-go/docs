@@ -31,7 +31,8 @@ docker run -d \
   -p 9999:8090 \
   -v /etc/localtime:/etc/localtime:ro \
   -v /etc/timezone:/etc/timezone:ro \
-  -v $(pwd)/data:/app/pb_data \
+  -v "$(pwd)/data:/app/pb_data" \
+  -v "$(pwd)/plugins:/app/plugins" \
   certimate/certimate:latest
 ```
 
@@ -135,24 +136,17 @@ server {
 
 ---
 
+## 初始化管理员 {#initialize-administrator}
+
+空数据目录首次启动时，Certimate 将一次性口令写入启动日志。通过 [WebUI](./webui.md#web-ui) 创建管理员。已有管理员的实例继续使用原账号。
+
+如果之前设置了 `CERTIMATE_ADMIN_USERNAME` 或 `CERTIMATE_ADMIN_PASSWORD`，升级后可从启动配置移除这两个变量。它们不参与 v0.5 的首次初始化。
+
+## 插件目录 {#plugin-directory}
+
+默认目录是 Certimate 进程工作目录下的 `plugins`。可通过 `CERTIMATE_PLUGIN_DIR` 指定其他路径。容器部署时，把此目录挂载到持久化存储。参见 [Docker 安装](./installation/docker.md)和[插件市场](../tutorial/plugins.md)。
+
 ## 实验性功能 {#experimental-features}
-
-Certimate 提供了一些仍未稳定的实验性功能。
-
-### 初始化管理员账号及密码 {#initialize-administrator}
-
-默认情况下，管理员账号及密码分别为 `admin@certimate.fun` 和 `1234567890`。你可以在启动 Certimate 后通过 WebUI 重新设置它们。
-
-如果你希望在首次启动时就使用指定的账号及密码，你可以通过环境变量来设置它们：
-
-```bash
-export CERTIMATE_ADMIN_USERNAME=admin@certimate.fun
-export CERTIMATE_ADMIN_PASSWORD=1234567890
-```
-
-注意，你必须在首次启动前完成设置。一旦 Certimate 启动，初始的管理员账号及密码就已经生成，你只能通过 WebUI 重新设置它们。
-
-注意，通过环境变量设置的账号及密码也必须符合特定规则，否则可能因为无法通过 WebUI 的前端表单验证而登录失败。
 
 ### 设置工作流最大并发数 {#workflow-concurrency-limit}
 

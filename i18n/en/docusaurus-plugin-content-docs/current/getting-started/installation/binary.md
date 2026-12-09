@@ -16,7 +16,7 @@ Supported operating systems:
 
 ## Download {#download}
 
-Download the archived package of precompiled binary files directly from [GitHub Releases](https://github.com/certimate-go/certimate/releases).
+From [GitHub Releases](https://github.com/certimate-go/certimate/releases), download a v0.5 build or pre-release build for your operating system and architecture.
 
 ---
 

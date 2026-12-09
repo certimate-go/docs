@@ -1,11 +1,13 @@
 ﻿# 升级
 
+从 v0.4 升级时，请先阅读[迁移到 v0.5](../migrations/migrate-to-v0-5.md)，确认原工作流所需的插件。
+
 在 [GitHub Releases](https://github.com/certimate-go/certimate/releases) 页面，你可以找到每个版本的发布说明。
 
 :::tip
 在执行 Certimate 升级之前，建议备份所有数据，以防升级过程中出现问题。
 
-阅读[备份与还原](/docs/getting-started/backup)指南以了解更多细节。
+阅读[备份与还原](./backup.md)指南以了解更多细节。
 :::
 
 ---
@@ -24,7 +26,7 @@
 1. `docker compose down` 或 `docker stop` 停止旧版本容器运行。
 2. 备份 Certimate 数据。
 3. `docker compose pull` 或 `docker pull` 拉取新版本镜像。
-4. `docker compose up -d` 或 `docker run` 重新启动容器。注意新容器的挂载路径应与之前保持一致。
+4. 保留原数据目录挂载，并保留或添加 `/app/plugins` 的持久化挂载。使用 `docker compose up -d` 或带相应挂载参数的 `docker run` 创建新容器。参见 [挂载插件目录](./installation/docker.md#plugin-volume)。
 
 ---
 
@@ -36,7 +38,7 @@
 
 不建议连续跳跃多个大版本升级，你应该按照顺序的大版本号依次执行升级（如 v0.1.9 → v0.2.0 → v0.3.0 → v0.3.5）。
 
-阅读[版本发布](/docs/about/releases)和[迁移](/docs/migrations/)指南以了解更多细节。
+阅读[版本发布](../about/releases.md)和[迁移](../migrations/index.md)指南以了解更多细节。
 
 ---
 

@@ -1,0 +1,26 @@
+{
+  "sidebar.docSidebar.category.${GETTING_STARTED}": {
+    "message": "Getting Started",
+    "description": "The label for category=${GETTING_STARTED} in docSidebar"
+  },
+  "sidebar.docSidebar.category.${INSTALLATION}": {
+    "message": "Installation",
+    "description": "The label for category=${INSTALLATION} in docSidebar"
+  },
+  "sidebar.docSidebar.category.${TUTORIAL}": {
+    "message": "Tutorial",
+    "description": "The label for category=${TUTORIAL} in docSidebar"
+  },
+  "sidebar.docSidebar.category.${REFERENCE}": {
+    "message": "Reference",
+    "description": "The label for category=${REFERENCE} in docSidebar"
+  },
+  "sidebar.docSidebar.category.${ABOUT}": {
+    "message": "About",
+    "description": "The label for category=${ABOUT} in docSidebar"
+  },
+  "sidebar.docSidebar.category.${MIGRATIONS}": {
+    "message": "Migrations",
+    "description": "The label for category=${MIGRATIONS} in docSidebar"
+  }
+}

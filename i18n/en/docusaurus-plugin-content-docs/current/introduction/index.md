@@ -1,7 +1,7 @@
 # Introduction
 
 :::note
-You are reading the documentation for Certimate v0.4! The content may not be applicable to previous versions.
+You are reading the documentation for Certimate v0.5! The content may not be applicable to previous versions.
 :::
 
 An open-source and free self-hosted SSL certificates ACME tool, automates the full-cycle of issuance, deployment, renewal, and monitoring visually.
@@ -20,8 +20,8 @@ An open-source and free self-hosted SSL certificates ACME tool, automates the fu
 - Supports requesting single/multiple/wildcard domain certificates, IP address certificates, with options for RSA or ECC key.
 - Supports DNS-01 challenge and HTTP-01 challenge both.
 - Supports various certificate formats such as PEM, PFX, JKS.
-- Supports more than 70+ domain registrars (e.g., AWS, Cloudflare, GoDaddy, Alibaba Cloud, Tencent Cloud, etc. [Check out full providers](/docs/reference/providers#supported-dns-providers)).
-- Supports more than 160+ deployment destinations (e.g., Kubernetes, CDN, WAF, load balancers, etc. [Check out full providers](/docs/reference/providers#supported-hosting-providers)).
+- Connect to DNS services through built-in providers and plugins. See [Supported DNS providers](../reference/providers.md#supported-dns-providers).
+- Deploy certificates to destinations such as Kubernetes, CDNs, WAFs, and load balancers. See [Supported deployment providers](../reference/providers.md#supported-hosting-providers).
 - Supports multiple notification channels including email, Discord, Slack, Telegram, DingTalk, Feishu, WeCom, and more.
 - Supports multiple ACME CAs including Let's Encrypt, Actalis, Google Trust Services, SSL.com, ZeroSSL, and more.
 - More features waiting to be discovered.
@@ -32,7 +32,7 @@ An open-source and free self-hosted SSL certificates ACME tool, automates the fu
 
 **Run Certimate in 1 minute!**
 
-Download the archived package of precompiled executable files directly from [GitHub Releases](https://github.com/certimate-go/certimate/releases), extract and then execute:
+Download a v0.5 build or pre-release build from [GitHub Releases](https://github.com/certimate-go/certimate/releases). Extract it and run the following command:
 
 ```bash
 ./certimate serve
@@ -40,18 +40,13 @@ Download the archived package of precompiled executable files directly from [Git
 
 Visit `http://127.0.0.1:8090` in your browser.
 
-Default administrator account:
-
-- Username: `admin@certimate.fun`
-- Password: `1234567890`
-
-Work with Certimate right now. Or read other content in the documentation to learn more.
+On first startup with an empty data directory, get the one-time installer token from the log and [initialize the administrator in the WebUI](../getting-started/webui.md#web-ui).
 
 ---
 
 ## 🖥️ Screenshot {#screenshot}
 
-![Screenshot](https://i.imgur.com/4DAUKEE.gif)
+See the [WebUI guide](../getting-started/webui.md).
 
 ---
 

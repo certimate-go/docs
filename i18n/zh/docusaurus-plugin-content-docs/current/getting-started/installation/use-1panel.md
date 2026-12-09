@@ -6,6 +6,8 @@
 
 ## 部署 {#deployment}
 
+安装 v0.5 时，检查容器的卷映射。将宿主机上的可写目录挂载到 `/app/plugins`，以便重建容器后保留已安装的插件。参见 [挂载插件目录](./docker.md#plugin-volume)。
+
 ### 通过应用商店部署 {#deploy-via-app-store}
 
 登录 1Panel，在应用商店中搜索 `Certimate`，然后点击“安装”按钮。
@@ -25,7 +27,7 @@
 ![屏幕截图](https://i.imgur.com/O7gOUW2.png)
 
 :::tip
-`docker-compose.yml` 内容和其他部署细节请阅读 [Docker 安装](/docs/getting-started/installation/docker)指南。
+`docker-compose.yml` 内容和其他部署细节请阅读 [Docker 安装](./docker.md)指南。
 
 建议将其中的宿主机挂载路径修改为绝对路径，以免给备份造成困难。
 :::

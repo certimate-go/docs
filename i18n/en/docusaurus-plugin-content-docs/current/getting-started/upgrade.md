@@ -1,11 +1,13 @@
 ﻿# Upgrade
 
+If you are upgrading from v0.4, read [Migrate to v0.5](../migrations/migrate-to-v0-5.md) first to identify the plugins your workflows need.
+
 A full changelog of past releases is available on [GitHub Releases](https://github.com/certimate-go/certimate/releases) page.
 
 :::tip
 Before performing a Certimate upgrade, it is recommended to back up all data to prevent any issues during the upgrade process.
 
-Read the _[Backup and Restore](/docs/getting-started/backup)_ guide to learn more details.
+Read the _[Backup and Restore](./backup.md)_ guide to learn more details.
 :::
 
 ---
@@ -24,7 +26,7 @@ Read the _[Backup and Restore](/docs/getting-started/backup)_ guide to learn mor
 1. `docker compose down` or `docker stop` to stop the old version container.
 2. Backup Certimate data.
 3. `docker compose pull` or `docker pull` to pull the new image.
-4. `docker compose up -d` or `docker run` to restart the container.
+4. Keep the existing data directory mount and keep or add a persistent mount for `/app/plugins`. Create the new container with `docker compose up -d` or `docker run` with the required mounts. See [Mount the plugin directory](./installation/docker.md#plugin-volume).
 
 ---
 
@@ -36,7 +38,7 @@ When you try to skip some major versions (such as v0.2.15 → v0.3.0), you need 
 
 It is not recommended to skip multiple major version upgrades in a row. You should perform the upgrade in order of the major version number (such as v0.1.9 → v0.2.0 → v0.3.0 → v0.3.5).
 
-Read the _[Releases](/docs/about/releases)_ and the _[Migrations](/docs/migrations/)_ guide to learn more details.
+Read the _[Releases](../about/releases.md)_ and the _[Migrations](../migrations/index.md)_ guide to learn more details.
 
 ---
 

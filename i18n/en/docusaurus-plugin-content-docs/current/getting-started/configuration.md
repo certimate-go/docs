@@ -31,7 +31,8 @@ docker run -d \
   -p 9999:8090 \
   -v /etc/localtime:/etc/localtime:ro \
   -v /etc/timezone:/etc/timezone:ro \
-  -v $(pwd)/data:/app/pb_data \
+  -v "$(pwd)/data:/app/pb_data" \
+  -v "$(pwd)/plugins:/app/plugins" \
   certimate/certimate:latest
 ```
 
@@ -133,24 +134,17 @@ Due to browser same-origin policies, if other sites under the same domain have s
 
 ---
 
+## Initialize the administrator {#initialize-administrator}
+
+On first startup with an empty data directory, Certimate prints a one-time token to the startup log. Create the administrator in the [WebUI](./webui.md#web-ui). An instance with an existing administrator continues to use that account.
+
+If you set `CERTIMATE_ADMIN_USERNAME` or `CERTIMATE_ADMIN_PASSWORD` before upgrading, remove both variables from the startup configuration. The v0.5 installer does not use them.
+
+## Plugin directory {#plugin-directory}
+
+The default is the `plugins` folder under the Certimate process's working directory. Set `CERTIMATE_PLUGIN_DIR` to use a different location. For a container deployment, mount the directory on persistent storage. See [Docker Installation](./installation/docker.md) and [Install and manage plugins](../tutorial/plugins.md).
+
 ## Experimental features {#experimental-features}
-
-Certimate provides some experimental features that are still unstable.
-
-### Initialize administrator {#initialize-administrator}
-
-By default, the administrator account and password are `admin@certimate.fun` and `1234567890`. You can reset them through the WebUI after starting Certimate.
-
-If you want to use a specified account and password on the first startup, you can set them through environment variables:
-
-```bash
-export CERTIMATE_ADMIN_USERNAME=admin@certimate.fun
-export CERTIMATE_ADMIN_PASSWORD=1234567890
-```
-
-Please note that you must complete the setup before the first startup. Once Certimate is run, the initial administrator account and password have already been generated, and you can only reset them through the WebUI.
-
-Please note that the account and password set through environment variables must also comply with specific rules, otherwise login may fail due to inability to pass the front-end form validations.
 
 ### Control the concurrency of workflow {#workflow-concurrency-limit}
 

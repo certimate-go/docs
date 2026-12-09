@@ -18,7 +18,7 @@ This website is built using [Docusaurus](https://docusaurus.io/), a modern stati
 > npm run start
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+This command opens `/` and serves both languages on the same port with live updates. Chinese browser locales open `/zh-CN/`, and all other locales open `/en-US/`. Use the language menu to switch languages or open a localized URL directly. Use `npm run start:zh` or `npm run start:en` to start just one language.
 
 ### Build
 
@@ -26,4 +26,12 @@ This command starts a local development server and opens up a browser window. Mo
 > npm run build
 ```
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
+This command generates static content for all languages in the `build` directory. Run `npm run serve` to preview the build and switch languages locally.
+
+### Refresh the official plugin catalog
+
+Add provider websites or usage documentation for new plugins to `scripts/official-plugin-links.json`. From the docs repository, regenerate the English and Chinese v0.5 catalog pages from the published signed index in the sibling `plugins` repository.
+
+```shell
+node scripts/generate-official-plugins.mjs ../plugins/registry/index.json
+```

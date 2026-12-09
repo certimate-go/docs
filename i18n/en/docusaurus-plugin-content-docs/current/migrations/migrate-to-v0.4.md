@@ -51,7 +51,7 @@ Please read the content below to learn more details.
 
 ## Ready to upgrade {#ready-to-upgrade}
 
-Read the _[Upgrade](/docs/getting-started/upgrade)_ guide to learn more details.
+Read the _[Upgrade](../getting-started/upgrade.md)_ guide to learn more details.
 
 After upgrading and restarting Certimate, it will automatically run a migration program.
 

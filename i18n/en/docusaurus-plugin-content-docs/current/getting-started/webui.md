@@ -1,24 +1,27 @@
-﻿# WebUI
+# WebUI
 
----
+## First startup {#web-ui}
 
-## WebUI {#web-ui}
+1. Start Certimate and find the one-time installer token in the terminal or container logs. For Docker Compose, run `docker compose logs certimate`.
+2. Open `http://127.0.0.1:8090` in your browser. If you changed the listening address, use the configured address.
+3. On the setup page, enter the token, administrator email, and password. Use a password between 10 and 72 characters long.
+4. Click **Initialize administrator**, then sign in with the new account.
 
-Visit `http://127.0.0.1:8090` in your browser.
+The token expires after 30 minutes. If it expires, restart the uninitialized instance and check the startup log for a new token.
 
-Default administrator account:
+An instance with an administrator opens the sign-in page. When upgrading, sign in with your existing account.
 
-- Username: `admin@certimate.fun`
-- Password: `1234567890`
+![Certimate v0.5 administrator setup page](/gh/installer-v05.en.png)
 
-:::caution
-Due to the specialized nature of Certimate's operations, we do not recommend hosting on a public facing web server. While logins are required for most actions, the app and API are not considered to be security hardened for public exposure unless we explicitly state that they are.
+## Console navigation {#navigation}
 
-Default administrator credentials should be changed immediately after setup.
-:::
-
----
+- **Workflows** is where you create, run, and inspect certificate automation.
+- **Certificates** shows stored certificates, validity, and renewal status.
+- **Credentials** stores connection settings for DNS, deployment, and notification providers.
+- **ACME** manages certificate authorities, accounts, and shared configuration.
+- **Plugins** is where you install provider plugins.
+- **Settings** includes account security, appearance, persistence, and diagnostics.
 
 ## Browser support {#browser-support}
 
-Required Chrome v128.0 or higher version modern browser.
+Use Chrome 128 or later, or another browser that supports the same web features.

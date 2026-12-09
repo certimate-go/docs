@@ -1,7 +1,7 @@
 # 介绍
 
 :::note
-你正在阅读的是 Certimate v0.4 的文档！其中的内容不保证完全适用于之前的版本。
+你正在阅读的是 Certimate v0.5 的文档！其中的内容不保证完全适用于之前的版本。
 :::
 
 完全开源免费的自托管 SSL 证书 ACME 工具，申请、部署、续期、监控全流程自动化可视化，支持各大主流云厂商。
@@ -20,8 +20,8 @@
 - 支持申请单/多/泛域名证书、IP 地址证书，可选 RSA、ECC 私钥算法。
 - 支持 DNS-01（即基于域名解析验证）、HTTP-01（即基于文件验证）两种质询方式。
 - 支持 PEM、PFX、JKS 等多种格式输出证书。
-- 支持 70+ 域名托管商（如阿里云、腾讯云、AWS、Cloudflare、GoDaddy 等，[点此查看完整清单](/docs/reference/providers#supported-dns-providers)）。
-- 支持 160+ 部署目标（如 Kubernetes、CDN、WAF、负载均衡等，[点此查看完整清单](/docs/reference/providers#supported-hosting-providers)）。
+- 通过内置提供商和插件连接 DNS 服务商。参见[支持的 DNS 提供商](../reference/providers.md#supported-dns-providers)。
+- 部署证书到 Kubernetes、CDN、WAF 和负载均衡器等目标。参见[支持的部署目标](../reference/providers.md#supported-hosting-providers)。
 - 支持邮件、钉钉、飞书、企业微信、Discord、Slack、Telegram 等多种通知渠道。
 - 支持 Let's Encrypt、Actalis、Google Trust Services、SSL.com、ZeroSSL 等多种 ACME 证书颁发机构。
 - 更多特性等待探索。
@@ -32,7 +32,7 @@
 
 **1 分钟运行 Certimate！**
 
-以二进制部署为例，从 [GitHub Releases](https://github.com/certimate-go/certimate/releases) 页面下载预先编译好的可执行文件压缩包，解压缩后在终端中执行：
+从 [GitHub Releases](https://github.com/certimate-go/certimate/releases) 下载对应的 v0.5 构建或预发布构建。解压后，在终端运行：
 
 ```bash
 ./certimate serve
@@ -40,18 +40,13 @@
 
 浏览器中访问 `http://127.0.0.1:8090`。
 
-初始的管理员账号及密码：
-
-- 账号：`admin@certimate.fun`
-- 密码：`1234567890`
-
-即刻使用 Certimate。或者阅读文档中的其他内容以了解更多。
+首次启动空实例时，从日志获取一次性初始化口令，并按 [WebUI 首次启动](../getting-started/webui.md#web-ui)创建管理员账号。
 
 ---
 
 ## 🖥️ 运行截图 {#screenshot}
 
-![运行截图](https://i.imgur.com/4DAUKEE.gif)
+参见 [WebUI](../getting-started/webui.md)。
 
 ---
 
