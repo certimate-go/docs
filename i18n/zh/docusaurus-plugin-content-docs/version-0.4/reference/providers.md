@@ -190,7 +190,7 @@
 - [DigiCert](https://www.digicert.com/)
 - [GlobalSign](https://www.globalsign.com/)
 - [Google Trust Services](https://pki.goog/)
-- [LiteSSL](https://litessl.cn/)
+- [LiteSSL](https://litessl.com/)
 - [Sectigo](https://www.sectigo.com/)
 - [SSL.com](https://www.ssl.com/)
 - [ZeroSSL](https://zerossl.com/)
